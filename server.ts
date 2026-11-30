@@ -1,8 +1,10 @@
 import 'dotenv/config';
 import app from './src/app.js';
 import conectaNaDatabase from './src/config/dbConnect.js';
+import prisma from './src/config/dbConnectPostgres.js';
 
-const port = 8080
+const port = process.env.PORT || 3000;
+const dbType = (process.env.DB_TYPE || "mpngo").toLowerCase();
 
 async function inicializarServidor(){
 

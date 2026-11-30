@@ -9,16 +9,21 @@ const dbType = (process.env.DB_TYPE || "mpngo").toLowerCase();
 async function inicializarServidor(){
 
     try{
-        const conexao = await conectaNaDatabase();
 
-    console.log("Conexão com o Banco de Dados realizada com sucesso!");
+        if(dbType === "postgre"){
+            await prisma.$connect();
+            console.log("Conexão com o PostgreSQL realizada com sucesso")
+        }else{
+                const conexao = await conectaNaDatabase();
 
-    conexao.on("error", (erro) => {
-    console.error("Erro ao conectar com Banco de Dados: ", erro);
-    });
+                console.log("Conexão com o banco de dados MongoDB realizada com sucesso!");
 
+                conexao.on("error", (erro) => {
+                console.error("Erro ao conectar com Banco de Dados MongoDB: ", erro);
+            });
+        };
     app.listen(port, () => {
-    console.log('Executando o servidor...')
+    console.log("Servidor em execução na porta ${porta} utilizando [${dbType.toUpperCase()}]...")
     });
 } catch (erro) {
     console.error("Falha ao inicializar o servidor ou Banco de Dados: ", erro);

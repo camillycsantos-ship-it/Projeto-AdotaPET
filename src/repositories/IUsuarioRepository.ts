@@ -1,11 +1,22 @@
-export interface UsuarioDTO {
-    id?: string;
+export interface CreateUserDTO {
     nome: string;
     email: string;
     senha: string;
-    adocoes: Adocao[];
+}
+export interface UserData {
+    id: string;
+    nome: string;
+    email: string;
+    senha: string;
+    adocoes: Adocao;
+    createAd: Date;
 }
 
-export interface Adocao{
-    adocao: UsuarioDTO
+export interface Adocao {
+    adocao: UserData;
+}
+
+export interface IUserRepository {
+    findByEmail(email: string): Promise<UserData | null >;
+    create(date: CreateUserDTO): Promise<UserData>;
 }

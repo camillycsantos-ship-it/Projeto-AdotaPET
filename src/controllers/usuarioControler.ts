@@ -2,8 +2,59 @@ import type { Request, Response } from "express";
 import Usuario from "../models/Usuario.js";
 import mongoose from "mongoose";
 import Animal from "../models/Animal.js";
+import bcrypt from "bcrypt";
+import type { IUserRepository } from "../repositories/IUsuarioRepository.js";
 
-class UsuarioController{
+export class UsuarioController{
+
+    private userRepository: IUserRepository;
+    constructor(userRepository: IUserRepository) {
+        this.userRepository = userRepository;
+    }
+
+    register = async (req: Request, res: Response): Promise<Response> => {
+        try{
+            const { nome, email, senha } = req.body;
+
+            if(!nome || !email || !senha){
+                return res.status(400).json({
+                     mensagem: "Todos os campos são obrigatórios."
+                });
+            }
+            if(senha.length < 6){
+                return res.status(400).json({
+                    mensagem: "A senha deve ter no mínimo 6 caracteres."
+                });
+            }
+            const patternEmail = String(email).trim().toLowerCase();
+            const userAlreadyExists = await this.userRepository.findByEmail(patternEmail);
+            if(userAlreadyExists){
+                return res.status(400).json({
+                    mensagem: "Este e-mail já está cadastrado."
+                });
+            }
+
+            const saltRounds = 10;
+            const senhaHash = await bcrypt.hash(senha, saltRounds);
+            const createUser = await this.userRepository.create({
+                nome: String(nome).trim(),
+                email: patternEmail,
+                senha: senhaHash,
+            });
+            return res.status(201).json({
+                mensagem: "Usuário cadastrado com sucesso.",
+                user: {
+                    id: createUser.id,
+                    nome: createUser.nome,
+                    email: createUser.email,
+                }
+            });
+        }catch (error) {
+            console.error("Erro ao cadastrar usuário:", error);
+            return res.status(400).json({ mensagem: "Não foi possível cadastrar o usuário." });
+        }
+    }
+
     static async listarConta (req: Request, res: Response) {
         if (!req.session.userId) {
             return res.status(404).json({ mensagem: "Faça login para acessar sua conta." });

@@ -18,7 +18,7 @@ export class UsuarioController{
 
             if(!nome || !email || !senha){
                 return res.status(400).json({
-                     mensagem: "Todos os campos são obrigatórios."
+                    mensagem: "Todos os campos são obrigatórios."
                 });
             }
             if(senha.length < 6){

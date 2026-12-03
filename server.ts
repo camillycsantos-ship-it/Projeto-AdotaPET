@@ -4,7 +4,7 @@ import conectaNaDatabase from './src/config/dbConnect.js';
 import prisma from './src/config/dbConnectPostgres.js';
 
 const port = process.env.PORT || 3000;
-const dbType = (process.env.DB_TYPE || "mpngo").toLowerCase();
+const dbType = (process.env.DB_TYPE || "mongo").toLowerCase();
 
 async function inicializarServidor(){
 
@@ -23,7 +23,7 @@ async function inicializarServidor(){
             });
         };
     app.listen(port, () => {
-    console.log("Servidor em execução na porta ${porta} utilizando [${dbType.toUpperCase()}]...")
+    console.log(`Servidor em execução na porta ${port} utilizando [${dbType.toUpperCase()}]...`)
     });
 } catch (erro) {
     console.error("Falha ao inicializar o servidor ou Banco de Dados: ", erro);

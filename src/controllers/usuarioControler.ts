@@ -3,8 +3,8 @@ import Usuario from "../models/Usuario.js";
 import mongoose from "mongoose";
 import Animal from "../models/Animal.js";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import type { IUserRepository } from "../repositories/IUsuarioRepository.js";
-import { error } from "node:console";
 
 export class UsuarioController{
 
@@ -56,14 +56,14 @@ export class UsuarioController{
                 mensagem: "Não foi possível cadastrar o usuário."
             });
         }
-
+    }
         login = async (req: Request, res: Response): Promise<Response> => {
             try{
                 const { email, senha } = req.body;
 
                 if(!email || !senha ){
                     return res.status(400).json({
-                        mensage: "Email e senha são obrigatórios."
+                        mensagem: "Email e senha são obrigatórios."
                     });
                 }
 
@@ -73,7 +73,7 @@ export class UsuarioController{
 
                 if(!user){
                     return res.status(400).json({
-                        message: "Email ou senha inválidos."
+                        mensagem: "Email ou senha inválidos."
                     });
                 }
 
@@ -84,19 +84,21 @@ export class UsuarioController{
 
                 if(!isPasswordValid){
                     return res.status(401).json({
-                        message: "Email ou senha inválidos."
+                        mensagem: "Email ou senha inválidos."
                     })
                 }
+
+                req.session.userId = user.id;
 
                 const jwtSecret = process.env.JWT_SECRET;
 
                 if(!jwtSecret){
                     console.error("JWT_SECRET não encontrado.")
                     return res.status(500).json({
-                        message: "Erro de configuração interna do servidor."
+                        mensagem: "Erro de configuração interna do servidor."
                     })
                 }
-                const token = Jwt.sign(
+                const token = jwt.sign(
                     {
                         sub: user.id,
                         email: user.email,
@@ -107,7 +109,7 @@ export class UsuarioController{
                     }
                 );
                 return res.status(200).json({
-                    message: "Login realizado com sucesso!",
+                    mensagem: "Login realizado com sucesso!",
                     token,
                     user:{
                         id: user.id,
@@ -115,14 +117,13 @@ export class UsuarioController{
                         email: user.email
                     },
                 });
-            }catch(errpr){
+            }catch(error){
                 console.error("Erro ao realizar login.", error);
                 return res.status(500).json({
                     message: "Erro interno ao realizar login."
                 })
             }
         }
-    }
 
     static async listarConta (req: Request, res: Response) {
         if (!req.session.userId) {
@@ -192,50 +193,6 @@ export class UsuarioController{
         }
     }
 
-    static async cadastro (req: Request, res: Response) {
-        try {
-            const { nome, email, senha } = req.body;
-            const usuario = await Usuario.create({
-                nome,
-                email,
-                senha
-            });
-        return res.status(201).json({
-            mensagem: "Usuário cadastrado com sucesso!",
-            usuario
-        });
-        }catch(error){
-            console.error("Erro ao cadastrar usuário:", error);
-            return res.status(404).json({
-                mensagem: "Não foi possível cadastrar o usuário."
-            });
-        }
-    }
-
-    static async login (req: Request, res: Response) {
-        try {
-            const { email, senha } = req.body;
-            const usuario = await Usuario.findOne({ email });
-        if (!usuario) {
-            return res.status(404).json({ mensagem: "Usuário não encontrado." });
-        }
-        if (usuario.senha !== senha) {
-            return res.status(404).json({ mensagem: "Senha incorreta." });
-        }
-            req.session.userId = usuario._id.toString();
-            return res.status(201).json({
-                mensagem: "Login realizado com sucesso!",
-                usuario: {
-                    nome: usuario.nome,
-                    email: usuario.email
-                }
-            });
-        }catch (error) {
-            return res.status(404).json({
-                mensagem: "Erro ao fazer login."
-            });
-        }
-    }
 
     static async logout (req: Request, res: Response) {
         req.session.destroy((error) => {

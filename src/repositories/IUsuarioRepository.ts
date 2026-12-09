@@ -8,12 +8,6 @@ export interface UserData {
     nome: string;
     email: string;
     senha: string;
-    adocoes: Adocao;
-    createAd: Date;
-}
-
-export interface Adocao {
-    adocao: UserData;
 }
 
 export interface IUserRepository {

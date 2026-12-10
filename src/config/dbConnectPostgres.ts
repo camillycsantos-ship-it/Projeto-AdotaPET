@@ -1,7 +1,10 @@
 import "dotenv/config";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { PrismaClient } from "../generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
+
+export const rlsSorage = new AsyncLocalStorage<string>();
 
 const connectionString = process.env.POSTGRES_URL;
 
@@ -13,13 +16,32 @@ if (!connectionString) {
 
 const pool = new pg.Pool({ connectionString });
 
-// Sem este listener, um erro em uma conexão ociosa do pool derruba o processo
 pool.on("error", (erro) => {
     console.error("Erro inesperado no pool do PostgreSQL: ", erro);
 });
 
 const adapter = new PrismaPg(pool);
 
-export const prisma = new PrismaClient({ adapter });
+const basePrisma = new PrismaClient({ adapter });
+
+const prisma = basePrisma.$extends({
+    query:{
+        animal:{
+            async $allOperations({args, query}){
+                const userId = rlsSorage.getStore();
+
+                if(!userId){
+                    return query (args);
+                }
+
+                const [,result] = await basePrisma.$transaction([
+                    basePrisma.$executeRaw `SELECT set_config('app.current_user_id', ${userId}, true)`,
+                    query(args),
+                ]);
+                return result;
+            }
+        }
+    }
+})
 
 export default prisma;

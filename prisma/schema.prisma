@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -13,21 +8,61 @@ datasource db {
 }
 
 model Animal {
-  id            String @id @default(uuid())
-  nome          String
-  especie       String
-  idade         Int
-  situacao      String
-  cover         String @default("https://placehold.co/300x450?text=No+Cover")
+  id        String   @id @default(uuid())
+  nome      String
+  especie   String
+  idade     Int
+  situacao  String   @default("Disponivel")
+  cover     String   @default("https://placehold.co/300x450?text=No+Cover")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  adocoes Adocao[]
+
+  @@index([situacao])
+  @@index([especie])
 }
 
-
 model User {
-  id           String @id @default(uuid())
-  nome         String
-  email        String @unique
-  senha        String @map("password")
-  createAt     DateTime @default(now())
+  id        String   @id @default(uuid())
+  nome      String
+  email     String   @unique
+  senha     String
+  admin     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  adocoes Adocao[]
 
   @@map("users")
+}
+
+model Abrigo {
+  id          String   @id @default(uuid())
+  nome        String
+  rua         String
+  bairro      String
+  numero      Int
+  complemento String?
+  avaliacao   Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("abrigos")
+}
+
+model Adocao {
+  id        String   @id @default(uuid())
+  usuarioId String
+  animalId  String
+  status    String   @default("Em processo")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  usuario User   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  animal  Animal @relation(fields: [animalId], references: [id], onDelete: Restrict)
+
+  @@index([usuarioId])
+  @@index([animalId])
+  @@map("adocoes")
 }

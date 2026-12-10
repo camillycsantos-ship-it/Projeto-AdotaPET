@@ -18,4 +18,42 @@ export function authMiddleware(req: Request, res: Response, nes: NextFunction): 
         });
         return;
     }
+
+    const parts = authHeader.split(" ");
+    const {scheme, token} = parts;
+
+    if(parts.length !== 2 || scheme !== "Bearer" || !token){
+        res.status().json({
+            mensagem: "Token mal formato. Use o padrão: Bearer <token>."
+        });
+
+        return;
+    }
+    const jwtSecret = process.env.JWT_SECRET;
+
+    if(!jwtSecret){
+        console.error("JWT_SECRET não configurado.")
+        res.status(500).json({
+            mensagem: "Erro de configuração interna do servidor."
+        });
+
+        return;
+    }
+    try{
+        const decoded = jwt.verify(token, jwtSecret) as JwtPayload | string;
+
+        if(typeof decoded === "string" || !decoded.sub){
+            res.status(401).json({
+                mensagem: "Token inválido."
+            });
+            return;
+        }
+        req.userId = decoded.sub;
+        next();
+
+    }catch(error){
+        res.status(401).json({
+            mensagem: "Token inválido ou expirado."
+        });
+    }
 }

@@ -10,7 +10,7 @@ declare global{
     }
 }
 
-export function authMiddleware(req: Request, res: Response, nes: NextFunction): void{
+export function authMiddleware(req: Request, res: Response, next: NextFunction): void{
     const authHeader = req.headers.authorization;
     if(!authHeader){
         res.status(401).json({
@@ -20,10 +20,10 @@ export function authMiddleware(req: Request, res: Response, nes: NextFunction): 
     }
 
     const parts = authHeader.split(" ");
-    const {scheme, token} = parts;
+    const [scheme, token] = parts;
 
     if(parts.length !== 2 || scheme !== "Bearer" || !token){
-        res.status().json({
+        res.status(401).json({
             mensagem: "Token mal formato. Use o padrão: Bearer <token>."
         });
 

@@ -1,6 +1,8 @@
+import "dotenv/config";
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
+import { rlsStorage } from "../config/dbConnectPostgres.js";
 
 declare global{
     namespace Express {
@@ -11,10 +13,12 @@ declare global{
 }
 
 export function authMiddleware(req: Request, res: Response, next: NextFunction): void{
+
     const authHeader = req.headers.authorization;
-    if(!authHeader){
+
+    if(!authHeader) {
         res.status(401).json({
-            mensagem: "Token de acesso de autenticação não fornecido."
+            message: "Token de autenticação não fornecido."
         });
         return;
     }
@@ -24,36 +28,44 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction):
 
     if(parts.length !== 2 || scheme !== "Bearer" || !token){
         res.status(401).json({
-            mensagem: "Token mal formato. Use o padrão: Bearer <token>."
+            message: "Token mal formato. Use o padrão: Bearer <token>."
         });
 
         return;
     }
+
     const jwtSecret = process.env.JWT_SECRET;
 
     if(!jwtSecret){
-        console.error("JWT_SECRET não configurado.")
+        console.error("JWT_SECRET não configurado.");
+
         res.status(500).json({
-            mensagem: "Erro de configuração interna do servidor."
+            message:"Erro de configuração interna do servidor."
         });
 
         return;
     }
+
     try{
         const decoded = jwt.verify(token, jwtSecret) as JwtPayload | string;
 
         if(typeof decoded === "string" || !decoded.sub){
             res.status(401).json({
-                mensagem: "Token inválido."
+                message: "Token inválido."
             });
+
             return;
         }
-        req.userId = decoded.sub;
-        next();
 
-    }catch(error){
+        req.userId = decoded.sub;
+
+        rlsStorage.run(decoded.sub, () => {
+            next();
+        })
+        
+    }catch (error){
         res.status(401).json({
-            mensagem: "Token inválido ou expirado."
-        });
+            message:"Token inválido ou expirado."
+        })
     }
 }

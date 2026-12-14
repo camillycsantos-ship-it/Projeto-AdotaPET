@@ -12,7 +12,7 @@ authRouters.get("/api/minha-conta", UsuarioController.listarConta);
 authRouters.get("/api/usuarios/:id", UsuarioController.buscarConta);
 authRouters.post("/api/cadastro", usuarioController.register);
 authRouters.post("/login", usuarioController.login);
-authRouters.post("/api/logout", UsuarioController.logout);
+authRouters.post("/logout", UsuarioController.logout);
 authRouters.post("/api/adocoes", UsuarioController.adocaoUsuario);
 authRouters.put("/api/minha-conta", UsuarioController.atualizarPerfil);
 authRouters.patch("/api/usuarios/:id/email", exigirAdminOuProprio, UsuarioController.atualizarEmail);

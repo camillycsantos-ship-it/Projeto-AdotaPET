@@ -26,7 +26,6 @@ const publicDir = path.resolve("public");
 const app = express();
 
 if (isProduction) {
-    // Necessário para o cookie "secure" funcionar atrás de proxy/load balancer (Render, Heroku, Nginx...)
     app.set("trust proxy", 1);
 }
 

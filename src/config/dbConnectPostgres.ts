@@ -4,7 +4,7 @@ import { PrismaClient } from "../generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 
-export const rlsSorage = new AsyncLocalStorage<string>();
+export const rlsStorage = new AsyncLocalStorage<string>();
 
 const connectionString = process.env.POSTGRES_URL;
 
@@ -28,7 +28,7 @@ const prisma = basePrisma.$extends({
     query:{
         animal:{
             async $allOperations({args, query}){
-                const userId = rlsSorage.getStore();
+                const userId = rlsStorage.getStore();
 
                 if(!userId){
                     return query (args);

@@ -12,7 +12,7 @@ class AnimalController{
     async listar (req: Request, res: Response) {
         try{
                 const listaAnimais = await this.animalRepository.listar();
-                res.status(201).json(listaAnimais);
+                res.status(200).json(listaAnimais);
                 }catch(error){
                     res.status(404).json({ mensagem: "Erro ao buscar animal."});
                 }
@@ -27,7 +27,7 @@ class AnimalController{
                     res.status(404).json({mensagem: "Animal não encontrado."});
                     return;
                 }
-                res.status(201).json(animalEncontrado);
+                res.status(200).json(animalEncontrado);
             }catch(error){
                 res.status(500).json({mensagem: "Erro ao encontrar animal por id."});
             }
@@ -50,7 +50,7 @@ class AnimalController{
 
             const animaisFiltrados = await this.animalRepository.buscaPorFiltro(filtro);
 
-            res.status(201).json(animaisFiltrados);
+            res.status(200).json(animaisFiltrados);
 
         }catch(error){
             res.status(400).json({mensagem: "Erro ao encontrar animal por filtro."})

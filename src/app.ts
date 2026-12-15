@@ -7,8 +7,9 @@ import animalRoutes from "./routes/animalRoutes.js";
 import abrigoRoutes from "./routes/abrigoRoutes.js";
 import { swaggerDocument } from "./docs/swagger.js";
 import swaggerUi from "swagger-ui-express";
+import cors from "cors";
+import helmet from "helmet";
 import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js"
-import { error } from "node:console";
 
 declare module "express-session" {
     interface SessionData {
@@ -26,6 +27,19 @@ if (!sessionSecret && isProduction) {
 const publicDir = path.resolve("public");
 
 const app = express();
+
+app.use(helmet());
+
+const allowedOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()): "*";
+
+app.use(
+    cors({
+        origin: allowedOrigins,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    })
+)
 
 if (isProduction) {
     app.set("trust proxy", 1);

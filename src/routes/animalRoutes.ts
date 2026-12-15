@@ -12,7 +12,7 @@ import { criarAnimalValidator, atualizarAnimalValidator } from "../validators/an
 
 const router = Router();
 const animalRepository:IAnimalRepository =
-    process.env.DB_TYPE === "postgres"
+    process.env.DB_TYPE === "postgre"
     ? new PostgresAnimalRepository()
     : new MongoAnimalRepository;
 const animalController = new AnimalController(animalRepository);

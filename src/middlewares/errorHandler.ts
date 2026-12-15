@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { array, ZodError } from "zod";
 import { AppErrors } from "../errors/appErrors.js";
+import prisma from "../config/dbConnectPostgres.js";
 
 interface ErrorResponseBody{
     mensagem: string;
@@ -17,7 +18,7 @@ interface PrismaError{
     cause?: string;
 }
 
-export function notFundHandler(req: Request, res: Response,next: NextFunction): void{
+export function notFoundHandler(req: Request, res: Response,next: NextFunction): void{
     next(new AppErrors(`Rota não encontrada: ${req.method} ${req.originalUrl}`, 404))
 }
 
@@ -65,7 +66,56 @@ export function errorHandler(err:unknown, req: Request, res: Response, next: Nex
                 ? `Já existe um registro cadastrado com este valor de campo: ${campo}.`
                 : "conflito de dados: registro duplicado no banco."
             } satisfies ErrorResponseBody);
+        return;
+        }
+
+    if(prismaErr.code === "P2025"){
+        res.status(400).json({
+            mensagem: "Registro não encontrado no banco de dados."
+        } satisfies ErrorResponseBody);
+
+        return;
+    }
+
+    if(prismaErr.code === "P2003"){
+        res.status(400).json({
+            mensagem: "Operação inválida: referência a um registro inexistente"
+        } satisfies ErrorResponseBody);
+
+        return;
+    }
+
+    if(
+        prismaErr.code === "P2023" ||
+        prismaErr.name === "PrismaClientValidationError"
+    ){
+        res.status(400).json({
+            mensagem: "Formato de identificador ou parâmetro inválido."
+        } satisfies ErrorResponseBody);
+
+        return;
+    }
+
+    if(prismaErr.name === "TokenExpiredError"){
+        res.status(401).json({
+            mensagem: "Token expirado. Faça login novamente."
+        } satisfies ErrorResponseBody);
+
+        return;
+        }
+
+        if(prismaErr.name === "JsonWebTokenError"){
+            res.status(401).json({
+                mensagem: "Token de autenticação inválido."
+            } satisfies ErrorResponseBody);
+
+            return;
         }
     }
 
+    console.error("[ERRO NÃO TRATADO]: ", err);
+
+    res.status(500).json({
+        mensagem:"Erro interno do servidor."
+    } satisfies ErrorResponseBody);
 }

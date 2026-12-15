@@ -6,8 +6,6 @@ const dbType = (process.env.DB_TYPE || "mongo").toLowerCase();
 
 type DesconectarBanco = () => Promise<void>;
 
-// Só importa a configuração do banco escolhido: assim o Prisma não exige
-// DATABASE_URL quando o projeto está rodando com MongoDB (e vice-versa).
 async function conectarBanco(): Promise<DesconectarBanco> {
     if (dbType === "postgre") {
         const { default: prisma } = await import("./src/config/dbConnectPostgres.js");

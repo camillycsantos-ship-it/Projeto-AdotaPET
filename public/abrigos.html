@@ -64,7 +64,7 @@
     const d = Object.fromEntries(new FormData(form));
     const end = { rua: d.rua.trim(), bairro: d.bairro.trim(), numero: Number(d.numero) };
     if (d.complemento.trim()) end.complemento = d.complemento.trim();
-    try { await api("/abrigos", { method: "POST", body: { nome: d.nome.trim(), endereco: end, avaliacao: Number(d.avaliacao) } }); dlg.close(); aviso("Abrigo cadastrado."); carregar(); }
+    try { await api("/api/abrigos", { method: "POST", body: { nome: d.nome.trim(), endereco: end, avaliacao: Number(d.avaliacao) } }); dlg.close(); aviso("Abrigo cadastrado."); carregar(); }
     catch (er) { mostrarErro(form, er.message); }
   });
   carregar();

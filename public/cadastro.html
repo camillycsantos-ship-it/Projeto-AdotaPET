@@ -41,7 +41,7 @@
     if (!d.nome.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return mostrarErro(form, "Informe seu nome e um e-mail válido.");
     if (!d.senha) return mostrarErro(form, "Escolha uma senha.");
     if (d.senha !== d.confirma) return mostrarErro(form, "As senhas não são iguais.");
-    try { await api("/cadastro", { method: "POST", body: { nome: d.nome.trim(), email: d.email.trim(), senha: d.senha } }); location.href = "/login?cadastrado=1"; }
+    try { await api("/api/cadastro", { method: "POST", body: { nome: d.nome.trim(), email: d.email.trim(), senha: d.senha } }); location.href = "/login?cadastrado=1"; }
     catch (er) { mostrarErro(form, er.message); }
   });
 })();

@@ -7,6 +7,8 @@ import animalRoutes from "./routes/animalRoutes.js";
 import abrigoRoutes from "./routes/abrigoRoutes.js";
 import { swaggerDocument } from "./docs/swagger.js";
 import swaggerUi from "swagger-ui-express";
+import { notFoundHandler, errorHandler } from "./middlewares/errorHandler.js"
+import { error } from "node:console";
 
 declare module "express-session" {
     interface SessionData {
@@ -86,19 +88,11 @@ app.get("/animais", (req: Request, res: Response) => {
     res.status(200).sendFile("animais.html", { root: publicDir });
 });
 
-// Rota inexistente (deve ficar depois de todas as rotas)
 app.use((req: Request, res: Response) => {
     res.status(404).json({ mensagem: "Rota não encontrada." });
 });
 
-// Tratamento centralizado de erros (deve ser o último middleware)
-app.use((erro: unknown, req: Request, res: Response, _next: NextFunction) => {
-    if (erro instanceof SyntaxError && "status" in erro && erro.status === 400) {
-        return res.status(400).json({ mensagem: "JSON inválido no corpo da requisição." });
-    }
-
-    console.error("Erro não tratado: ", erro);
-    return res.status(500).json({ mensagem: "Erro interno do servidor." });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

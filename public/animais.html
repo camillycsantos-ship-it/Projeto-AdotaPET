@@ -80,7 +80,7 @@
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
     try {
-      await api("/animais", { method: "POST", body: { nome: d.nome.trim(), especie: d.especie.trim(), idade: Number(d.idade), situacao: d.situacao, cover: d.cover.trim() } });
+      await api("/api/animais", { method: "POST", body: { nome: d.nome.trim(), especie: d.especie.trim(), idade: Number(d.idade), situacao: d.situacao, cover: d.cover.trim() } });
       dlg.close(); aviso("Animal cadastrado."); carregar();
     } catch (er) { mostrarErro(form, er.message); }
   });

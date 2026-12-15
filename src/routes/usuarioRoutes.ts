@@ -2,9 +2,14 @@ import { Router } from "express";
 import UsuarioController from "../controllers/usuarioControler.js";
 import { exigirAdminOuProprio } from "../middlewares/exigirAdmin.js";
 import { PostgresUserRepository } from "../repositories/PostgresUserRepository.js";
+import type { IUserRepository } from "../repositories/IUsuarioRepository.js";
+import { MongoUserRepository } from "../repositories/MongoUserRepository.js";
 
 const authRouters = Router();
-const userRepository = new PostgresUserRepository();
+const userRepository: IUserRepository =
+    process.env.DB_TYPE?.toLowerCase() === "postgre"
+    ? new PostgresUserRepository()
+    : new MongoUserRepository();
 const usuarioController = new UsuarioController(userRepository);
 
 authRouters.get("/api/sessao", UsuarioController.sessao);

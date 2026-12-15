@@ -1,4 +1,4 @@
-import { prisma } from "../config/dbConnectPostgres.js";
+import  prisma  from "../config/dbConnectPostgres.js";
 import type { IAnimalRepository, AnimalDTO, FiltroAnimalDTO } from "./IAnimalRepository.js";
 import type { Prisma } from "../generated/prisma/client.js";
 

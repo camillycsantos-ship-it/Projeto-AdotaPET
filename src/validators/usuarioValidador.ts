@@ -1,10 +1,18 @@
-import { email, z } from "zod";
+import { z } from "zod";
 
-export const criarUsuarioValidator = z.object ({
-    nome: z.string().min(1, "O nome do usuario deve ter pelo menos 1 caractere."),
-    email: z.email().min(3, "O email do usuario deve conter @ como caractere."),
-    senha: z.string().min(4, "A senha do usuario deve ter mais de 4 caracteres."),
-    adocoes: z.string().min(3, "As adoções do usuario deve ter mais de 2 caracteres."),
-})
+export const criarUsuarioValidator = z.object({
+    nome: z.string().min(1, "O nome do usuário deve ter pelo menos 1 caractere."),
+    email: z.email("Informe um e-mail válido."),
+    senha: z.string().min(6, "A senha do usuário deve ter pelo menos 6 caracteres."),
+}).strict();
+
+export const atualizarPerfilValidator = z.object({
+    nome: z.string().min(1, "O nome do usuário deve ter pelo menos 1 caractere."),
+    email: z.email("Informe um e-mail válido."),
+}).strict();
+
+export const atualizarEmailValidator = z.object({
+    email: z.email("Informe um e-mail válido."),
+}).strict();
 
 export const atualizarUsuarioValidator = criarUsuarioValidator.partial();

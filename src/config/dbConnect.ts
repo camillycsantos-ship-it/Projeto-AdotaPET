@@ -11,7 +11,6 @@ async function conectaNaDatabase(): Promise<typeof mongoose.connection> {
     }
 
     await mongoose.connect(dbURI, {
-        // Falha em 10s se o servidor não responder (o padrão é 30s)
         serverSelectionTimeoutMS: 10000,
     });
 

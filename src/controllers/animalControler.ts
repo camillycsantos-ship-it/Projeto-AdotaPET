@@ -36,17 +36,11 @@ class AnimalController{
     async buscaPorFiltro ( req: Request, res: Response) {
         try{
             const { animal, anos, disponibilidade } = req.query;
-            const filtro: Record<string, any> = {};
+                        const filtro: FiltroAnimalDTO = {};
 
-            if(animal) {
-                filtro.especie = {$regex: String(animal), $options: "i"}
-            }
-            if(anos) {
-                filtro.idade = String(anos);
-            }
-            if(disponibilidade) {
-                filtro.situacao = String(disponibilidade);
-            }
+            if(animal) filtro.animal = String(animal);
+            if(anos && Number.isInteger(Number(anos))) filtro.anos = Number(anos);
+            if(disponibilidade) filtro.disponibilidade = String(disponibilidade);
 
             const animaisFiltrados = await this.animalRepository.buscaPorFiltro(filtro);
 

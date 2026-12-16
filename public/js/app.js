@@ -1,11 +1,9 @@
-/* Utilidades compartilhadas por todas as paginas */
 const MARCA = "Casa de Patas";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PATA = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16.5" rx="5" ry="4"/><ellipse cx="5.5" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="6.5" rx="2" ry="2.8"/><ellipse cx="14.5" cy="6.5" rx="2" ry="2.8"/><ellipse cx="18.5" cy="11" rx="2" ry="2.6"/></svg>';
 
-/* O backend responde erros como { mensagem } ou { erro }, e a validacao do zod como { mensagem, erros: [{campo, mensagem}] } */
 function mensagemDeErro(d) {
   if (!d) return "Não foi possível falar com o servidor.";
   if (Array.isArray(d.erros) && d.erros.length) return d.erros.map((e) => `${e.campo}: ${e.mensagem}`).join("; ");
@@ -38,7 +36,6 @@ function aviso(texto, ruim = false) {
   setTimeout(() => el.remove(), 4200);
 }
 
-/* Sessao: GET /api/sessao devolve { nome } ou 404 */
 let SESSAO = null;
 async function iniciar() {
   try { SESSAO = await api("/api/sessao"); } catch { SESSAO = null; }
@@ -57,7 +54,6 @@ async function iniciar() {
   });
 }
 
-/* Animais */
 const SITUACOES = { Disponivel: ["Disponível", "ok"], "Em processo": ["Em processo", "wait"], Adotado: ["Adotado", "done"] };
 const selo = (s) => { const [t, c] = SITUACOES[s] || [s, "wait"]; return `<span class="selo selo-${c}">${esc(t)}</span>`; };
 const idadeTxt = (n) => (n === 0 ? "Menos de 1 ano" : `${n} ${n === 1 ? "ano" : "anos"}`);
@@ -78,7 +74,6 @@ function cartaoAnimal(a) {
     </div></article>`;
 }
 
-/* POST /api/adocoes { animalId } exige sessao */
 async function adotar(animalId) {
   if (!SESSAO) {
     aviso("Entre na sua conta para demonstrar interesse.", true);

@@ -1,26 +1,70 @@
-import app from './src/app.js';
-import 'dotenv/config';
-import conectaNaDatabase from './src/config/dbConnect.js';
+import "dotenv/config";
+import app from "./src/app.js";
 
-const port = 8080
+const port = Number(process.env.PORT) || 3000;
+const dbType = (process.env.DB_TYPE || "mongo").toLowerCase();
 
-async function inicializarServidor(){
+type DesconectarBanco = () => Promise<void>;
 
-    try{
+async function conectarBanco(): Promise<DesconectarBanco> {
+    if (dbType === "postgre") {
+        const { default: prisma } = await import("./src/config/dbConnectPostgres.js");
+
+        await prisma.$connect();
+        console.log("Conexão com o PostgreSQL realizada com sucesso!");
+
+        return () => prisma.$disconnect();
+    }
+
+    if (dbType === "mongo") {
+        const { default: conectaNaDatabase } = await import("./src/config/dbConnect.js");
+
         const conexao = await conectaNaDatabase();
+        console.log("Conexão com o banco de dados MongoDB realizada com sucesso!");
 
-    console.log("Conexão com o Banco de Dados realizada com sucesso!");
+        conexao.on("error", (erro) => {
+            console.error("Erro na conexão com o MongoDB: ", erro);
+        });
 
-    conexao.on("error", (erro) => {
-    console.error("Erro ao conectar com Banco de Dados: ", erro);
-    });
+        return () => conexao.close();
+    }
 
-    app.listen(port, () => {
-    console.log('Executando o servidor...')
-    });
-} catch (erro) {
-    console.error("Falha ao inicializar o servidor ou Banco de Dados: ", erro);
+    throw new Error(`DB_TYPE inválido: "${dbType}". Use "mongo" ou "postgre".`);
 }
+
+async function inicializarServidor() {
+    try {
+        const desconectarBanco = await conectarBanco();
+
+        const servidor = app.listen(port, () => {
+            console.log(`Servidor em execução na porta ${port} utilizando [${dbType.toUpperCase()}]...`);
+        });
+
+        servidor.on("error", (erro) => {
+            console.error("Erro no servidor HTTP: ", erro);
+            process.exit(1);
+        });
+
+        const encerrar = (sinal: string) => {
+            console.log(`${sinal} recebido. Encerrando servidor...`);
+
+            servidor.close(async () => {
+                try {
+                    await desconectarBanco();
+                    process.exit(0);
+                } catch (erro) {
+                    console.error("Erro ao desconectar do banco de dados: ", erro);
+                    process.exit(1);
+                }
+            });
+        };
+
+        process.on("SIGINT", () => encerrar("SIGINT"));
+        process.on("SIGTERM", () => encerrar("SIGTERM"));
+    } catch (erro) {
+        console.error("Falha ao inicializar o servidor ou Banco de Dados: ", erro);
+        process.exit(1);
+    }
 }
 
 inicializarServidor();

@@ -1,6 +1,19 @@
 import mongoose from "mongoose";
 
-const abrigoSchema = new mongoose.Schema({
+export interface Endereco {
+    rua: string;
+    bairro: string;
+    numero: number;
+    complemento?: string;
+}
+
+export interface Abrigo {
+    nome: string;
+    endereco: Endereco;
+    avaliacao: number;
+}
+
+const abrigoSchema = new mongoose.Schema<Abrigo>({
 
     nome: {
         type: String,
@@ -11,9 +24,17 @@ const abrigoSchema = new mongoose.Schema({
     endereco: {
         rua: { type: String, required: true, trim: true },
         bairro: { type: String, required: true, trim: true },
-        numero: { type: Number, required: true },
+        numero: {
+            type: Number,
+            required: true,
+            min: 0,
+            validate: {
+                validator: Number.isInteger,
+                message: "O número do endereço deve ser um número inteiro."
+            }
+        },
         complemento: { type: String, trim: true }
-},
+    },
 
     avaliacao: {
         type: Number,
@@ -21,7 +42,7 @@ const abrigoSchema = new mongoose.Schema({
         min: 0
     }
 
-});
+}, { timestamps: true });
 
 const Abrigo = mongoose.model("Abrigo", abrigoSchema);
 

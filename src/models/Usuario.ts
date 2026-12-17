@@ -12,19 +12,21 @@ const adocaoSchema = new mongoose.Schema({
         default: "Em processo",
         required: true
     }
-}, { _id: false });
+}, { _id: false, timestamps: true });
 
 const usuarioSchema = new mongoose.Schema({
     nome: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     email: {
         type: String,
         required: true,
         unique: true,
-        lowercase: true
+        lowercase: true,
+        trim: true
     },
 
     senha: {
@@ -35,9 +37,14 @@ const usuarioSchema = new mongoose.Schema({
     adocoes: {
         type: [adocaoSchema],
         default: []
+    },
+
+    admin: {
+        type: Boolean,
+        default: false
     }
 
-});
+}, { timestamps: true });
 
 const Usuario = mongoose.model("Usuario", usuarioSchema);
 

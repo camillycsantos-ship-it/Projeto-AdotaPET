@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Animal {
+  id        String   @id @default(uuid())
+  nome      String
+  especie   String
+  idade     Int
+  situacao  String   @default("Disponivel")
+  cover     String   @default("https://placehold.co/300x450?text=No+Cover")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  adocoes Adocao[]
+
+  @@index([situacao])
+  @@index([especie])
+
+  userId    String @default(dbgenerated("NULLIF(current_setting('app.current_user_id', true), '')"))
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id        String   @id @default(uuid())
+  nome      String
+  email     String   @unique
+  senha     String
+  admin     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  animais   Animal[]
+
+  adocoes Adocao[]
+
+  @@map("users")
+}
+
+model Abrigo {
+  id          String   @id @default(uuid())
+  nome        String
+  rua         String
+  bairro      String
+  numero      Int
+  complemento String?
+  avaliacao   Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("abrigos")
+}
+
+model Adocao {
+  id        String   @id @default(uuid())
+  usuarioId String
+  animalId  String
+  status    String   @default("Em processo")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  usuario User   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  animal  Animal @relation(fields: [animalId], references: [id], onDelete: Restrict)
+
+  @@index([usuarioId])
+  @@index([animalId])
+  @@map("adocoes")
+}

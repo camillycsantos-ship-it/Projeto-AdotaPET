@@ -100,7 +100,77 @@ textarea{min-height:120px;resize:vertical}
 .vazio .arco{width:90px;margin:0 auto 1rem}
 
 /* conta */
-.conta{display:grid;grid-template-columns:1fr 1.3fr;gap:2rem;align-items:start}
+/* Minha conta - layout organizado */
+
+.conta {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    align-items: stretch;
+}
+
+/* Card de dados */
+
+.conta > .painel {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem 1.8rem;
+}
+
+/* Seção de adoções */
+
+.secao-adocoes {
+    width: 100%;
+}
+
+.secao-adocoes h2 {
+    margin-bottom: 1rem;
+}
+
+#adocoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+}
+
+.adocao {
+    margin: 0;
+}
+
+/* Alteração de senha discreta */
+
+.alterar-senha {
+    margin-top: 1rem;
+    padding-top: .8rem;
+    border-top: 1px solid var(--linha);
+}
+
+.alterar-senha summary {
+    cursor: pointer;
+    color: var(--rosa-700);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+/* Responsividade */
+
+@media (max-width: 650px) {
+    .conta {
+        gap: 1.3rem;
+    }
+
+    .conta > .painel {
+        padding: 1.2rem;
+    }
+
+    #adocoes {
+        grid-template-columns: 1fr;
+    }
+}
 .adocao{display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--surface);border:1px solid var(--linha);border-radius:16px;padding:.9rem 1.1rem;margin-bottom:.75rem}
 .adocao h3{margin:0;font-size:1.1rem}.adocao p{margin:0;color:var(--suave);font-size:.9rem}
 
@@ -123,3 +193,43 @@ footer.rodape a{margin:0 .5rem}
   .linha2{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Alteração de senha discreta e opcional */
+
+.alterar-senha {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--linha);
+}
+
+.alterar-senha summary {
+    cursor: pointer;
+    color: var(--rosa-escuro);
+    font-size: 14px;
+    font-weight: 600;
+    width: fit-content;
+    padding: 5px 0;
+}
+
+.alterar-senha summary:hover {
+    opacity: 0.75;
+}
+
+.alterar-senha form {
+    margin-top: 15px;
+    max-width: 100%;
+}
+
+.alterar-senha .campo {
+    margin-bottom: 12px;
+}
+
+.alterar-senha input {
+    width: 100%;
+}
+
+
+main > h1 {
+    text-align: center;
+}
+

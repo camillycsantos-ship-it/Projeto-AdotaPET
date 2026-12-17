@@ -22,6 +22,9 @@ authRouters.post("/login", usuarioController.login);
 authRouters.post("/logout", UsuarioController.logout);
 authRouters.post("/api/adocoes", UsuarioController.adocaoUsuario);
 authRouters.put("/api/minha-conta", validarDados(atualizarPerfilValidator), UsuarioController.atualizarPerfil);
+authRouters.put("/api/minha-conta/senha", UsuarioController.alterarSenha);
+authRouters.post("/api/recuperar-senha", UsuarioController.solicitarRecuperacaoSenha);
+authRouters.post("/api/redefinir-senha", UsuarioController.redefinirSenha);
 authRouters.get("/api/usuarios/:id", exigirAdminOuProprio, UsuarioController.buscarConta);
 authRouters.delete("/api/minha-conta/:id", exigirAdminOuProprio, UsuarioController.deletarUsuario);
 

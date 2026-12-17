@@ -95,6 +95,10 @@ app.get("/cadastro", (req: Request, res: Response) => {
     res.status(200).sendFile("cadastro.html", { root: publicDir });
 });
 
+app.get("/recuperar-senha", (req: Request, res: Response) => { res.status(200).sendFile("recuperar-senha.html", { root: publicDir }); });
+
+app.get("/redefinir-senha", (req: Request, res: Response) => { res.status(200).sendFile("redefinir-senha.html", { root: publicDir }); });
+
 app.get("/login", (req: Request, res: Response) => {
     res.status(200).sendFile("login.html", { root: publicDir });
 });

@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import Animal from "../models/Animal.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import crypto from "node:crypto";
 import type { IUserRepository } from "../repositories/IUsuarioRepository.js";
 
 export class UsuarioController{
@@ -330,6 +331,90 @@ export class UsuarioController{
             return res.status(404).json({ erro: "Não foi possível deletar o usuario." });
         }
     }
+
+    static async alterarSenha (req: Request, res: Response) {
+        if (!req.session.userId) return res.status(401).json({ mensagem: "Faça login para alterar sua senha." });
+        const { senhaAtual, novaSenha } = req.body;
+        if (typeof senhaAtual !== "string" || typeof novaSenha !== "string" || novaSenha.length < 6) {
+            return res.status(400).json({ mensagem: "Informe a senha atual e uma nova senha com pelo menos 6 caracteres." });
+        }
+        try {
+            const usuario = await Usuario.findById(req.session.userId);
+            if (!usuario) return res.status(404).json({ mensagem: "Usuário não encontrado." });
+            if (!(await bcrypt.compare(senhaAtual, usuario.senha))) {
+                return res.status(400).json({ mensagem: "A senha atual está incorreta." });
+            }
+            usuario.senha = await bcrypt.hash(novaSenha, 10);
+            await usuario.save();
+            return res.status(200).json({ mensagem: "Senha alterada com sucesso." });
+        } catch (error) {
+            console.error("Erro ao alterar senha:", error);
+            return res.status(500).json({ mensagem: "Não foi possível alterar a senha." });
+        }
+    }
+
+    static async solicitarRecuperacaoSenha (req: Request, res: Response) {
+        const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ mensagem: "Informe um e-mail válido." });
+        }
+        const apiKey = process.env.RESEND_API_KEY;
+        const from = process.env.RESEND_FROM_EMAIL;
+        if (!apiKey || !from) {
+            return res.status(503).json({ mensagem: "A recuperação por e-mail ainda não está configurada. Configure RESEND_API_KEY e RESEND_FROM_EMAIL no servidor." });
+        }
+        try {
+            const usuario = await Usuario.findOne({ email });
+            // Resposta genérica para não revelar se o e-mail está cadastrado.
+            if (!usuario) return res.status(200).json({ mensagem: "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação." });
+            const token = crypto.randomBytes(32).toString("hex");
+            usuario.set({
+                resetTokenHash: crypto.createHash("sha256").update(token).digest("hex"),
+                resetTokenExpiresAt: new Date(Date.now() + 30 * 60 * 1000)
+            });
+            await usuario.save();
+            const baseUrl = (process.env.APP_BASE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
+            const resetUrl = `${baseUrl}/redefinir-senha?token=${token}`;
+            const response = await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    from, to: [email], subject: "Redefinição de senha - AdotaPET",
+                    html: `<p>Recebemos uma solicitação para redefinir sua senha.</p><p><a href="${resetUrl}">Clique aqui para criar uma nova senha</a>.</p><p>O link expira em 30 minutos. Se não foi você, ignore este e-mail.</p>`
+                })
+            });
+            if (!response.ok) {
+                usuario.set({ resetTokenHash: undefined, resetTokenExpiresAt: undefined });
+                await usuario.save();
+                console.error("Falha no envio do e-mail de recuperação:", await response.text());
+                return res.status(502).json({ mensagem: "Não foi possível enviar o e-mail agora. Tente novamente mais tarde." });
+            }
+            return res.status(200).json({ mensagem: "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação." });
+        } catch (error) {
+            console.error("Erro ao solicitar recuperação de senha:", error);
+            return res.status(500).json({ mensagem: "Não foi possível solicitar a recuperação de senha." });
+        }
+    }
+
+    static async redefinirSenha (req: Request, res: Response) {
+        const { token, senha } = req.body;
+        if (typeof token !== "string" || typeof senha !== "string" || senha.length < 6) {
+            return res.status(400).json({ mensagem: "Link inválido ou senha com menos de 6 caracteres." });
+        }
+        try {
+            const hash = crypto.createHash("sha256").update(token).digest("hex");
+            const usuario = await Usuario.findOne({ resetTokenHash: hash, resetTokenExpiresAt: { $gt: new Date() } });
+            if (!usuario) return res.status(400).json({ mensagem: "Link de recuperação inválido ou expirado. Solicite outro." });
+            usuario.senha = await bcrypt.hash(senha, 10);
+            usuario.set({ resetTokenHash: undefined, resetTokenExpiresAt: undefined });
+            await usuario.save();
+            return res.status(200).json({ mensagem: "Senha redefinida com sucesso. Faça login com sua nova senha." });
+        } catch (error) {
+            console.error("Erro ao redefinir senha:", error);
+            return res.status(500).json({ mensagem: "Não foi possível redefinir sua senha." });
+        }
+    }
+
 }
 
 export default UsuarioController;

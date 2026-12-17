@@ -42,7 +42,9 @@ const usuarioSchema = new mongoose.Schema({
     admin: {
         type: Boolean,
         default: false
-    }
+    },
+    resetTokenHash: { type: String },
+    resetTokenExpiresAt: { type: Date }
 
 }, { timestamps: true });
 

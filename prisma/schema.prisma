@@ -37,6 +37,8 @@ model User {
   animais   Animal[]
 
   adocoes Adocao[]
+  resetTokenHash      String? @unique
+  resetTokenExpiresAt DateTime?
 
   @@map("users")
 }

@@ -1,91 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animais | Casa de Patas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
-<link rel="stylesheet" href="/css/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFCF9"><meta name="description" content="AdotaPET: encontre animais para adoção e conheça os abrigos cadastrados.">
+<title>Animais para adoção | AdotaPET</title>
+<link rel="stylesheet" href="/css/style.css"><script src="/js/app.js" type="module"></script>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 </head>
-<body>
-<header class="topo" id="topo"></header>
-<main>
-  <div class="secao-topo">
-    <div><h1>Animais</h1><p class="suave" id="contagem">Carregando…</p></div>
-    <button class="btn btn-rosa" type="button" id="abrir-novo">Cadastrar animal</button>
-  </div>
-  <form class="filtros" id="filtros" role="search">
-    <div class="campo"><label for="f-especie">Espécie</label><input id="f-especie" type="search" placeholder="Cachorro, gato…"></div>
-    <div class="campo"><label for="f-idade">Idade (anos)</label><input id="f-idade" type="number" min="0" placeholder="Qualquer"></div>
-    <div class="campo"><label for="f-situacao">Situação</label>
-      <select id="f-situacao"><option value="">Todas</option><option value="Disponivel">Disponível</option><option value="Em processo">Em processo</option><option value="Adotado">Adotado</option></select></div>
-    <button class="btn btn-borda" type="reset" id="limpar">Limpar filtros</button>
-  </form>
-  <div class="grade" id="lista" aria-live="polite"></div>
-  <div class="vazio" id="vazio" hidden><div class="arco sem-foto"></div><p id="vazio-msg" style="margin:0 auto">Nenhum animal encontrado. Ajuste os filtros ou cadastre um novo animal.</p></div>
-
-  <dialog id="dlg">
-    <form id="form-animal" method="dialog">
-      <h2>Cadastrar animal</h2>
-      <p class="erro" role="alert" hidden></p>
-      <div class="campo"><label for="a-nome">Nome</label><input id="a-nome" name="nome" required></div>
-      <div class="linha2">
-        <div class="campo"><label for="a-especie">Espécie</label><input id="a-especie" name="especie" required minlength="3" placeholder="Ex.: Cachorro"></div>
-        <div class="campo"><label for="a-idade">Idade (anos)</label><input id="a-idade" name="idade" type="number" min="0" step="1" required></div>
-      </div>
-      <div class="campo"><label for="a-situacao">Situação</label>
-        <select id="a-situacao" name="situacao"><option value="Disponivel">Disponível</option><option value="Em processo">Em processo</option><option value="Adotado">Adotado</option></select></div>
-      <div class="campo"><label for="a-cover">Link da foto (opcional)</label><input id="a-cover" name="cover" type="url" placeholder="https://…"></div>
-      <div class="dlg-acoes"><button class="btn btn-borda" type="button" id="fechar">Cancelar</button><button class="btn btn-rosa" type="submit">Salvar animal</button></div>
-    </form>
-  </dialog>
-</main>
-<footer id="rodape"></footer>
-<script src="/js/app.js"></script>
-<script>
-(async () => {
-  await iniciar();
-  const lista = $("#lista"), vazio = $("#vazio"), dlg = $("#dlg"), form = $("#form-animal");
-  const filtros = { animal: $("#f-especie"), anos: $("#f-idade"), disponibilidade: $("#f-situacao") };
-
-  async function carregar() {
-    const q = new URLSearchParams();
-    for (const [k, el] of Object.entries(filtros)) if (el.value.trim() !== "") q.set(k, el.value.trim());
-    try {
-      const dados = await api("/api/animais" + (q.toString() ? "?" + q : ""));
-      lista.innerHTML = dados.map((a) => cartaoAnimal(a)).join("");
-      vazio.hidden = dados.length > 0;
-      $("#contagem").textContent = `${dados.length} ${dados.length === 1 ? "animal encontrado" : "animais encontrados"}`;
-    } catch (e) {
-      lista.innerHTML = ""; vazio.hidden = false; $("#vazio-msg").textContent = e.message; $("#contagem").textContent = "";
-    }
-  }
-  let t; filtros.animal.addEventListener("input", () => { clearTimeout(t); t = setTimeout(carregar, 300); });
-  filtros.anos.addEventListener("input", () => { clearTimeout(t); t = setTimeout(carregar, 300); });
-  filtros.disponibilidade.addEventListener("change", carregar);
-  $("#filtros").addEventListener("reset", () => setTimeout(carregar));
-  $("#filtros").addEventListener("submit", (e) => e.preventDefault());
-
-  lista.addEventListener("click", async (e) => {
-    const card = e.target.closest(".pet"); if (!card) return;
-    const id = card.dataset.id;
-    if (e.target.closest("[data-adotar]")) { if (await adotar(id)) carregar(); }
-  });
-
-  $("#abrir-novo").addEventListener("click", () => { form.reset(); mostrarErro(form, ""); dlg.showModal(); });
-  $("#fechar").addEventListener("click", () => dlg.close());
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const d = Object.fromEntries(new FormData(form));
-    try {
-      await api("/api/animais", { method: "POST", body: { nome: d.nome.trim(), especie: d.especie.trim(), idade: Number(d.idade), situacao: d.situacao, cover: d.cover.trim() } });
-      dlg.close(); aviso("Animal cadastrado."); carregar();
-    } catch (er) { mostrarErro(form, er.message); }
-  });
-  carregar();
-})();
-</script>
-</body>
-</html>
+<body data-page="animais">
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+<header class="header"><div class="container header-inner"><a class="brand" href="/" aria-label="AdotaPET – início"><span class="brand-icon"><span class="icon" data-icon="paw" aria-hidden="true"></span></span><span>Adota<span class="brand-accent">PET</span></span></a><button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Abrir menu"><span class="icon" data-icon="menu" aria-hidden="true"></span></button><nav id="navigation" class="navigation" aria-label="Menu principal"><div class="nav-links"><a href="/">Início</a><a href="/animais" aria-current="page">Animais</a><a href="/abrigos">Abrigos</a><a href="/contact">Contato</a></div><div class="nav-account" id="account-links" aria-label="Conta"><a class="button outline small" href="/login">Entrar</a><a class="button primary small" href="/cadastro">Criar conta</a></div></nav></div></header>
+<main id="main" tabindex="-1"><noscript><p class="container form-feedback">Ative o JavaScript para acessar os dados e utilizar os formulários do AdotaPET.</p></noscript>
+<section class="page-banner"><div class="container"><div class="page-heading"><span class=eyebrow>Adoção responsável</span><h1>Encontre seu companheiro</h1><p>Cada patinha tem uma história. Encontre seu novo melhor amigo.</p></div></div></section><section class="section container catalog"><div class="catalog-head"><h2>Animais cadastrados</h2><button id="new-animal" class="button primary" hidden><span class="icon" data-icon="plus" aria-hidden="true"></span> Cadastrar animal</button></div><p id="permission-note" class="form-feedback" role="status" hidden></p><form id="filters" class="filter-panel"><label class="field"><span>Espécie</span><input name="animal" placeholder="Ex.: cachorro, gato" maxlength="80"></label><label class="field"><span>Idade (anos)</span><input name="anos" type="number" min="0" step="1" placeholder="Todas"></label><label class="field"><span>Situação</span><select name="disponibilidade"><option value="">Todas</option><option value="Disponivel">Disponível</option><option>Em processo</option><option>Adotado</option></select></label><div class="filter-actions"><button type="submit" class="button primary"><span class="icon" data-icon="search" aria-hidden="true"></span> Filtrar</button><button type="reset" class="button plain">Limpar</button></div></form><div id="animals" class="results" aria-live="polite"><p class="loading">Carregando animais…</p></div></section></main>
+<footer class="footer"><div class="container footer-inner"><div><a class="brand" href="/" aria-label="AdotaPET – início"><span class="brand-icon"><span class="icon" data-icon="paw" aria-hidden="true"></span></span><span>Adota<span class="brand-accent">PET</span></span></a><p>Conectando corações e patinhas.</p></div><nav aria-label="Menu do rodapé"><a href="/animais">Adotar</a><a href="/abrigos">Abrigos</a><a href="/contact">Contato</a><a href="/conta">Minha conta</a></nav><span class="footer-copy">© <span id="year"></span> AdotaPET</span></div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="modal" class="modal" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title"></h2><button id="modal-close" class="icon-button" type="button" aria-label="Fechar janela"><span class="icon" data-icon="close" aria-hidden="true"></span></button></div><div id="modal-content"></div></dialog>
+</body></html>

@@ -1,0 +1,1 @@
+{"version":3,"file":"appErrors.d.ts","sourceRoot":"","sources":["../../../src/errors/appErrors.ts"],"names":[],"mappings":"AAAA,qBAAa,SAAU,SAAQ,KAAK;IAChC,SAAgB,UAAU,EAAE,MAAM,CAAC;IACnC,SAAgB,aAAa,EAAE,OAAO,CAAC;gBAE3B,QAAQ,EAAE,MAAM,EAAE,UAAU,SAAM;CAUjD"}

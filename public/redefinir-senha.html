@@ -1,120 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Redefinir senha | Casa de Patas</title>
-<link rel="stylesheet" href="/css/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFCF9"><meta name="description" content="AdotaPET: encontre animais para adoção e conheça os abrigos cadastrados.">
+<title>Redefinir senha | AdotaPET</title>
+<link rel="stylesheet" href="/css/style.css"><script src="/js/app.js" type="module"></script>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 </head>
-
-<body>
-<header class="topo" id="topo"></header>
-
-<main>
-  <div class="painel">
-    <h1 style="font-size:2rem">
-      Criar nova senha
-    </h1>
-
-    <form id="form-redefinir" novalidate>
-      <p class="erro" role="alert" hidden></p>
-
-      <div class="campo">
-        <label for="senha">Nova senha</label>
-        <input id="senha" name="senha"
-               type="password" minlength="6"
-               autocomplete="new-password" required>
-      </div>
-
-      <div class="campo">
-        <label for="confirmar">Confirmar nova senha</label>
-        <input id="confirmar" name="confirmar"
-               type="password" minlength="6"
-               autocomplete="new-password" required>
-      </div>
-
-      <button class="btn btn-rosa"
-              style="width:100%" type="submit">
-        Salvar nova senha
-      </button>
-    </form>
-
-    <p style="margin-top:1rem">
-      <a href="/login">Voltar ao login</a>
-    </p>
-  </div>
-</main>
-
-<footer id="rodape"></footer>
-
-<script src="/js/app.js"></script>
-
-<script>
-(async () => {
-  await iniciar();
-
-  const form = $("#form-redefinir");
-
-  const params = new URLSearchParams(location.search);
-
-  const token = params.get("token");
-  const email = params.get("email");
-
-  if (!token) {
-    mostrarErro(
-      form,
-      "Link de redefinição inválido ou incompleto."
-    );
-
-    form.querySelector('[type="submit"]').disabled = true;
-    return;
-  }
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const senha = form.senha.value;
-    const confirmar = form.confirmar.value;
-
-    if (senha.length < 6) {
-      return mostrarErro(
-        form,
-        "A senha deve ter pelo menos 6 caracteres."
-      );
-    }
-
-    if (senha !== confirmar) {
-      return mostrarErro(
-        form,
-        "As senhas não coincidem."
-      );
-    }
-
-    try {
-      const r = await api("/api/redefinir-senha", {
-        method: "POST",
-        body: {
-          token,
-          email,
-          senha
-        }
-      });
-
-      aviso(
-        r.mensagem ||
-        "Senha redefinida. Faça login novamente."
-      );
-
-      setTimeout(() => {
-        location.href = "/login";
-      }, 1200);
-
-    } catch (er) {
-      mostrarErro(form, er.message);
-    }
-  });
-})();
-</script>
-
-</body>
-</html>
+<body data-page="redefinir">
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+<header class="header"><div class="container header-inner"><a class="brand" href="/" aria-label="AdotaPET – início"><span class="brand-icon"><span class="icon" data-icon="paw" aria-hidden="true"></span></span><span>Adota<span class="brand-accent">PET</span></span></a><button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Abrir menu"><span class="icon" data-icon="menu" aria-hidden="true"></span></button><nav id="navigation" class="navigation" aria-label="Menu principal"><div class="nav-links"><a href="/">Início</a><a href="/animais">Animais</a><a href="/abrigos">Abrigos</a><a href="/contact">Contato</a></div><div class="nav-account" id="account-links" aria-label="Conta"><a class="button outline small" href="/login">Entrar</a><a class="button primary small" href="/cadastro">Criar conta</a></div></nav></div></header>
+<main id="main" tabindex="-1"><noscript><p class="container form-feedback">Ative o JavaScript para acessar os dados e utilizar os formulários do AdotaPET.</p></noscript><section class="auth-layout container"><aside class="auth-visual"><img src="/assets/companheiros.webp" alt="Um cão e um gato descansam juntos" width="1400" height="1050"><div class="auth-visual-copy"><span class="eyebrow">AdotaPET</span><h2>Um novo lar.<br>Uma nova história.</h2><p>Todo animal merece viver com amor e cuidado.</p></div></aside><div class="auth-panel"><div class="page-heading"><h1>Crie uma nova senha</h1><p>Escolha uma senha com pelo menos 6 caracteres.</p></div><form method="post" id="auth-form" class="stack form-stack"><div class="field"><label for="senha">Nova senha</label><div class="password-wrap"><input id="senha" name="senha" type="password" autocomplete="new-password" minlength=6 required><button type="button" class="icon-button password-toggle" aria-label="Mostrar senha" aria-pressed="false"><span class="icon" data-icon="eye" aria-hidden="true"></span></button></div></div><div class="field"><label for="confirmacao">Confirme a nova senha</label><div class="password-wrap"><input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength=6 required><button type="button" class="icon-button password-toggle" aria-label="Mostrar senha" aria-pressed="false"><span class="icon" data-icon="eye" aria-hidden="true"></span></button></div></div><div class="form-feedback" role="alert" hidden></div><button class="button primary wide" type="submit">Redefinir senha</button></form><p class="auth-switch"><a href="/recuperar-senha">Solicitar outro link</a> · <a href="/login">Voltar ao login</a></p></div></section></main>
+<footer class="footer"><div class="container footer-inner"><div><a class="brand" href="/" aria-label="AdotaPET – início"><span class="brand-icon"><span class="icon" data-icon="paw" aria-hidden="true"></span></span><span>Adota<span class="brand-accent">PET</span></span></a><p>Conectando corações e patinhas.</p></div><nav aria-label="Menu do rodapé"><a href="/animais">Adotar</a><a href="/abrigos">Abrigos</a><a href="/contact">Contato</a><a href="/conta">Minha conta</a></nav><span class="footer-copy">© <span id="year"></span> AdotaPET</span></div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="modal" class="modal" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title"></h2><button id="modal-close" class="icon-button" type="button" aria-label="Fechar janela"><span class="icon" data-icon="close" aria-hidden="true"></span></button></div><div id="modal-content"></div></dialog>
+</body></html>

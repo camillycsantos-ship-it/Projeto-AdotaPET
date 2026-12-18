@@ -1,92 +1,17 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Recuperar senha | Casa de Patas</title>
-<link rel="stylesheet" href="/css/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFCF9"><meta name="description" content="AdotaPET: encontre animais para adoção e conheça os abrigos cadastrados.">
+<title>Recuperar senha | AdotaPET</title>
+<link rel="stylesheet" href="/css/style.css"><script src="/js/app.js" type="module"></script>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 </head>
-
-<body>
-<header class="topo" id="topo"></header>
-
-<main>
-  <div class="painel">
-    <h1 style="font-size:2rem">
-      Recuperar senha
-    </h1>
-
-    <p>
-      Informe o e-mail cadastrado.
-      Se houver uma conta associada,
-      você receberá as instruções para criar
-      uma nova senha.
-    </p>
-
-    <form id="form-recuperar" novalidate>
-      <p class="erro" role="alert" hidden></p>
-      <p class="aviso" id="sucesso" hidden></p>
-
-      <div class="campo">
-        <label for="email">E-mail</label>
-        <input id="email" name="email"
-               type="email"
-               autocomplete="email" required>
-      </div>
-
-      <button class="btn btn-rosa"
-              style="width:100%" type="submit">
-        Enviar instruções
-      </button>
-    </form>
-
-    <p style="margin-top:1rem">
-      <a href="/login">Voltar ao login</a>
-    </p>
-  </div>
-</main>
-
-<footer id="rodape"></footer>
-
-<script src="/js/app.js"></script>
-
-<script>
-(async () => {
-  await iniciar();
-
-  const form = $("#form-recuperar");
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const email = form.email.value.trim();
-
-    if (!email) {
-      return mostrarErro(form, "Informe seu e-mail.");
-    }
-
-    try {
-      const r = await api("/api/recuperar-senha", {
-        method: "POST",
-        body: { email }
-      });
-
-      mostrarErro(form, "");
-
-      $("#sucesso").textContent =
-        r.mensagem ||
-        "Se o e-mail estiver cadastrado, enviaremos as instruções de recuperação.";
-
-      $("#sucesso").hidden = false;
-
-      form.reset();
-
-    } catch (er) {
-      mostrarErro(form, er.message);
-    }
-  });
-})();
-</script>
-
-</body>
-</html>
+<body data-page="recuperar">
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+<header class="header"><div class="container header-inner"><a class="brand" href="/" aria-label="AdotaPET – início"><span class="brand-icon"><span class="icon" data-icon="paw" aria-hidden="true"></span></span><span>Adota<span class="brand-accent">PET</span></span></a><button class="menu-toggle icon-button" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Abrir menu"><span class="icon" data-icon="menu" aria-hidden="true"></span></button><nav id="navigation" class="navigation" aria-label="Menu principal"><div class="nav-links"><a href="/">Início</a><a href="/animais">Animais</a><a href="/abrigos">Abrigos</a><a href="/contact">Contato</a></div><div class="nav-account" id="account-links" aria-label="Conta"><a class="button outline small" href="/login">Entrar</a><a class="button primary small" href="/cadastro">Criar conta</a></div></nav></div></header>
+<main id="main" tabindex="-1"><noscript><p class="container form-feedback">Ative o JavaScript para acessar os dados e utilizar os formulários do AdotaPET.</p></noscript><section class="auth-layout container"><aside class="auth-visual"><img src="/assets/companheiros.webp" alt="Um cão e um gato descansam juntos" width="1400" height="1050"><div class="auth-visual-copy"><span class="eyebrow">AdotaPET</span><h2>Um novo lar.<br>Uma nova história.</h2><p>Todo animal merece viver com amor e cuidado.</p></div></aside><div class="auth-panel"><div class="page-heading"><h1>Recupere sua senha</h1><p>Informe seu e-mail para solicitar as instruções de recuperação.</p></div><form method="post" id="auth-form" class="stack form-stack"><label class="field"><span>E-mail</span><input name="email" type="email" required autocomplete="email"></label><div class="form-feedback" role="alert" hidden></div><button class="button primary wide" type="submit">Enviar instruções</button></form><p class="auth-switch"><a href="/login">Voltar ao login</a></p></div></section></main>
+<footer class="footer"><div class="container footer-inner"><div><a class="brand" href="/" aria-label="AdotaPET – início"><span class="brand-icon"><span class="icon" data-icon="paw" aria-hidden="true"></span></span><span>Adota<span class="brand-accent">PET</span></span></a><p>Conectando corações e patinhas.</p></div><nav aria-label="Menu do rodapé"><a href="/animais">Adotar</a><a href="/abrigos">Abrigos</a><a href="/contact">Contato</a><a href="/conta">Minha conta</a></nav><span class="footer-copy">© <span id="year"></span> AdotaPET</span></div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="modal" class="modal" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title"></h2><button id="modal-close" class="icon-button" type="button" aria-label="Fechar janela"><span class="icon" data-icon="close" aria-hidden="true"></span></button></div><div id="modal-content"></div></dialog>
+</body></html>

@@ -1,0 +1,115 @@
+class AnimalController {
+    animalRepository;
+    constructor(animalRepository) {
+        this.animalRepository = animalRepository;
+    }
+    async listar(req, res) {
+        try {
+            const listaAnimais = await this.animalRepository.listar();
+            res.status(200).json(listaAnimais);
+        }
+        catch (error) {
+            res.status(404).json({ mensagem: "Erro ao buscar animal." });
+        }
+    }
+    async buscarPorId(req, res) {
+        try {
+            const { id } = req.params;
+            const animalEncontrado = await this.animalRepository.buscaPorId(id);
+            if (!animalEncontrado) {
+                res.status(404).json({ mensagem: "Animal não encontrado." });
+                return;
+            }
+            res.status(200).json(animalEncontrado);
+        }
+        catch (error) {
+            res.status(500).json({ mensagem: "Erro ao encontrar animal por id." });
+        }
+    }
+    async buscaPorFiltro(req, res) {
+        try {
+            const { animal, anos, disponibilidade } = req.query;
+            const filtro = {};
+            if (animal)
+                filtro.animal = String(animal);
+            if (anos && Number.isInteger(Number(anos)))
+                filtro.anos = Number(anos);
+            if (disponibilidade)
+                filtro.disponibilidade = String(disponibilidade);
+            const animaisFiltrados = await this.animalRepository.buscaPorFiltro(filtro);
+            res.status(200).json(animaisFiltrados);
+        }
+        catch (error) {
+            res.status(400).json({ mensagem: "Erro ao encontrar animal por filtro." });
+        }
+    }
+    async cadastrar(req, res) {
+        try {
+            const userId = req.session.userId;
+            if (!userId) {
+                return res.status(401).json({
+                    mensagem: "Faça login para cadastrar um animal."
+                });
+            }
+            const novoAnimal = await this.animalRepository.cadastrar(req.body, userId);
+            return res.status(201).json(novoAnimal);
+        }
+        catch (error) {
+            console.error("Erro ao salvar animal:", error);
+            return res.status(500).json({
+                erro: "Não foi possível salvar o animal."
+            });
+        }
+    }
+    async atualizar(req, res) {
+        try {
+            const { id } = req.params;
+            const animalAtualizado = await this.animalRepository.atualizar(id, req.body);
+            if (!animalAtualizado) {
+                return res.status(404).json({ erro: "Animal não encontrado." });
+            }
+            return res.status(200).json(animalAtualizado);
+        }
+        catch (error) {
+            console.error("Erro ao atualizar animal:", error);
+            return res.status(500).json({ erro: "Não foi possível atualizar o animal." });
+        }
+    }
+    async atualizarParcialmente(req, res) {
+        try {
+            const { id } = req.params;
+            const animalAtualizado = await this.animalRepository.atualizarParcialmente(id, req.body);
+            if (!animalAtualizado) {
+                res.status(404).json({ mensagem: "Animal não encontrado!" });
+                return;
+            }
+            res.status(200).json({
+                mensagem: "Animal atualizado parcialmente com sucesso!",
+                animal: animalAtualizado,
+            });
+        }
+        catch (error) {
+            res.status(500).json({ mensagem: "Erro ao atualizar parcialmente o animal." });
+        }
+    }
+    async deletar(req, res) {
+        try {
+            const { id } = req.params;
+            const animalDeletado = await this.animalRepository.deletar(id);
+            if (!animalDeletado) {
+                return res.status(404).json({ erro: "Animal não encontrado." });
+            }
+            return res.status(200).json({
+                mensagem: "Animal deletado com sucesso.",
+                animal: animalDeletado
+            });
+        }
+        catch (error) {
+            console.error("Erro ao deletar animal:", error);
+            return res.status(500).json({ erro: "Não foi possível deletar o animal." });
+        }
+    }
+}
+;
+export default AnimalController;
+//# sourceMappingURL=animalControler.js.map

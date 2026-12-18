@@ -51,16 +51,33 @@ class AnimalController{
         }
 }
 
-    async cadastrar (req: Request, res: Response) {
-        try{
-        const novoAnimal = await this.animalRepository.cadastrar(req.body);
-        
-        res.status(201).json(novoAnimal);
-    }catch (error) {
-        console.error("Erro ao salvar animal:", error);
-        res.status(500).json({ erro: "Não foi possível salvar o animal." });
+    async cadastrar(req: Request, res: Response) {
+        try {
+
+            const userId = req.session.userId;
+    
+            if (!userId) {
+                return res.status(401).json({
+                    mensagem: "Faça login para cadastrar um animal."
+                });
         }
+
+            const novoAnimal = await this.animalRepository.cadastrar(
+                req.body,
+                userId
+            );
+
+            return res.status(201).json(novoAnimal);
+
+    } catch (error) {
+
+        console.error("Erro ao salvar animal:", error);
+
+        return res.status(500).json({
+            erro: "Não foi possível salvar o animal."
+        });
     }
+}
 
     async atualizar (req: Request<{id: string},{}>, res: Response) {
         try {
@@ -74,7 +91,7 @@ class AnimalController{
             console.error("Erro ao atualizar animal:", error);
             return res.status(500).json({ erro: "Não foi possível atualizar o animal." });
     }
-    }
+}
 
     async atualizarParcialmente (req: Request<{ id: string }>, res: Response) {
         try{

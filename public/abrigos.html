@@ -96,6 +96,8 @@
   const form = $("#form-abrigo");
 
   let abrigoEditando = null;
+  const obterId = (abrigo) =>
+  String(abrigo._id ?? abrigo.id ?? "");
 
   const endereco = (e) =>
     typeof e === "string"
@@ -120,7 +122,7 @@
       window.__abrigos = dados;
 
       lista.innerHTML = dados.map(b => `
-        <article class="abrigo" data-id="${esc(b._id)}">
+        <article class="abrigo" data-id="${esc(obterId(b))}">
           <h3>${esc(b.nome)}</h3>
           <address>${esc(endereco(b.endereco))}</address>
           ${estrelas(Math.min(5, b.avaliacao || 0))}
@@ -177,14 +179,14 @@
     const card = botao.closest(".abrigo");
 
     const abrigo = window.__abrigos?.find(
-      b => String(b._id) === card.dataset.id
-    );
+  b => obterId(b) !== "" && obterId(b) === card.dataset.id
+);
 
     if (!abrigo) {
       return aviso("Abrigo não encontrado.", true);
     }
 
-    abrigoEditando = String(abrigo._id);
+    abrigoEditando = obterId(abrigo);
 
     form.reset();
     mostrarErro(form, "");

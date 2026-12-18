@@ -194,7 +194,6 @@ footer.rodape a{margin:0 .5rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* Alteração de senha discreta e opcional */
 
 .alterar-senha {
     margin-top: 18px;
